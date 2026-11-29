@@ -1,0 +1,78 @@
+﻿# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build and distribution
+.dist/
+dist/
+build/
+
+# Development backups
+backups/
+*_backup.py
+*.bak
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated certificates and archives
+output/
+outputs/
+generated/
+generated_certificates/
+temp/
+tmp/
+*.zip
+*.log
+
+# Downloaded and unverified fonts
+assets/fonts/cache/
+assets/fonts/library/
+*.ttf
+*.otf
+
+# Participant data and certificate templates
+*.xlsx
+*.xls
+*.csv
+*.pdf
+
+# Unreviewed reports and sample files
+reports/
+sample_data/
+
+# Obsolete development installers
+scripts/install_phase*.py
+
+# Streamlit configuration
+!.streamlit/config.toml
+
+.venv-release/
+
+docs/screenshots/
+
+# Editor temporary and accidental files
+*.swp
+/ubprocess

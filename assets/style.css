@@ -1,0 +1,8 @@
+.block-container {max-width: 1200px; padding-top: 2.5rem; padding-bottom: 3rem;}
+[data-testid="stSidebar"] {border-right: 1px solid #E2E8F0;}
+[data-testid="stMetric"] {background: white; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px;}
+[data-testid="stFileUploaderDropzone"] {border: 1px dashed #A5B4FC; border-radius: 12px;}
+.stButton button, .stDownloadButton button {border-radius: 10px; min-height: 44px;}
+.hero {background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 20px; padding: 32px; margin-bottom: 24px;}
+.hero h1 {font-size: clamp(28px, 4vw, 48px); margin: 0; color: #0F172A;}
+.hero p {color: #475569; margin-top: 12px;}
