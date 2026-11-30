@@ -1,4 +1,6 @@
-
+from core.background_cleanup import (
+    cleanup_embedded_placeholders
+)
 from collections import Counter
 
 import pymupdf
@@ -265,13 +267,13 @@ def insert_personalized_text(
         overlay=True
     )
 
-
 def generate_certificate(
     pdf_bytes,
     participant_name,
     certificate_id,
     font_configurations,
-    used_filenames=None
+    used_filenames=None,
+    smart_cleanup=True
 ):
 
     participant_name = str(
@@ -391,11 +393,12 @@ def generate_certificate(
                 )
             )
 
-        # Remove original placeholders.
-        remove_placeholders(
-            page,
-            placeholders
-        )
+        # Remove original searchable placeholders.
+        remove_placeholders(page, placeholders)
+
+        # Repair embedded ghost text before inserting participant data.
+        if smart_cleanup:
+            cleanup_embedded_placeholders(page, placeholders)
 
         # Insert personalized text.
         for placeholder in values:

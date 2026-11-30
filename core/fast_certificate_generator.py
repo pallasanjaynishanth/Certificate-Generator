@@ -1,4 +1,19 @@
-﻿import pymupdf
+﻿
+"""
+Certify Studio - Optimized Fast Certificate Generator
+
+Features:
+- One-time template preparation
+- Searchable placeholder removal
+- Smart Background Cleanup V4
+- Optimized bulk certificate generation
+- Custom font support
+- Automatic text fitting
+- PDF validation
+- Single ZIP and split ZIP compatibility
+"""
+
+import pymupdf
 
 from core.placeholder_detector import (
     detect_placeholders,
@@ -12,10 +27,23 @@ from core.certificate_generator import (
     insert_personalized_text
 )
 
+from core.background_cleanup import (
+    cleanup_embedded_placeholders
+)
+
 from utils.file_utils import generate_filename
 
 
-def prepare_certificate_template(pdf_bytes):
+def prepare_certificate_template(
+    pdf_bytes,
+    smart_cleanup=True
+):
+    """
+    Prepare and clean the reusable certificate template.
+
+    Background cleanup is performed only once,
+    regardless of the number of participants.
+    """
 
     if not pdf_bytes:
         raise ValueError(
@@ -44,6 +72,7 @@ def prepare_certificate_template(pdf_bytes):
                 "Rotated templates are unsupported."
             )
 
+        # Detect original placeholders.
         placeholders = detect_placeholders(page)
 
         validation = validate_placeholders(
@@ -56,16 +85,38 @@ def prepare_certificate_template(pdf_bytes):
                 + "; ".join(validation["errors"])
             )
 
+        # Preserve original placement and font details.
         details = {
             placeholder: placeholders[placeholder][0]
             for placeholder in ("{{NAME}}", "{{ID}}")
         }
 
-        # Remove placeholders only once.
+        # Remove searchable placeholders only once.
         remove_placeholders(
             page,
             placeholders
         )
+
+        # Smart Background Cleanup V4.
+        # Remove embedded ghost text before preparing
+        # the reusable bulk certificate template.
+        if smart_cleanup:
+
+            cleanup_embedded_placeholders(
+                page,
+                placeholders
+            )
+
+        # Verify searchable placeholders are removed.
+        remaining_text = page.get_text()
+
+        if (
+            "{{NAME}}" in remaining_text
+            or "{{ID}}" in remaining_text
+        ):
+            raise ValueError(
+                "Template placeholder removal failed."
+            )
 
         # Optimize the reusable template only once.
         clean_pdf = document.tobytes(
@@ -85,6 +136,9 @@ def validate_fast_pdf(
     certificate_id,
     render_check=False
 ):
+    """
+    Validate the generated personalized certificate.
+    """
 
     errors = []
 
@@ -110,11 +164,13 @@ def validate_fast_pdf(
                 )
 
                 if "{{NAME}}" in text:
+
                     errors.append(
                         "Name placeholder still exists."
                     )
 
                 if "{{ID}}" in text:
+
                     errors.append(
                         "ID placeholder still exists."
                     )
@@ -163,6 +219,10 @@ def generate_fast_certificate(
     used_filenames=None,
     render_check=False
 ):
+    """
+    Generate a personalized certificate using
+    the already cleaned and optimized template.
+    """
 
     participant_name = str(
         participant_name
@@ -173,11 +233,13 @@ def generate_fast_certificate(
     ).strip()
 
     if not participant_name:
+
         raise ValueError(
             "Participant name is required."
         )
 
     if not certificate_id:
+
         raise ValueError(
             "Certificate ID is required."
         )
@@ -188,6 +250,7 @@ def generate_fast_certificate(
     ):
 
         if "\n" in value or "\r" in value:
+
             raise ValueError(
                 "Multiline values are not supported."
             )
@@ -236,7 +299,8 @@ def generate_fast_certificate(
                 page_rect=page.rect
             )
 
-        # Insert text into the already cleaned template.
+        # Insert personalized text into the already
+        # cleaned certificate template.
         for placeholder in values:
 
             insert_personalized_text(
@@ -253,6 +317,7 @@ def generate_fast_certificate(
             deflate=True
         )
 
+    # Validate the generated certificate.
     validation = validate_fast_pdf(
         generated_bytes,
         participant_name,
@@ -267,6 +332,7 @@ def generate_fast_certificate(
             + "; ".join(validation["errors"])
         )
 
+    # Generate a unique and safe filename.
     filename = generate_filename(
         participant_name,
         used_filenames
